@@ -1,0 +1,351 @@
+% =============================================================================
+% Reading Notes: Reinforcement Learning: An Introduction (Sutton & Barto, 2nd ed.)
+% =============================================================================
+\documentclass[11pt,a4paper]{report}
+
+% --- Encoding & Fonts ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}           % Palatino (readable + compact)
+
+% --- Page Layout ---
+\usepackage[hmargin=2.5cm, vmargin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Math ---
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}                 % bold math
+\usepackage{mathtools}
+\usepackage{dsfont}             % \mathds{1} for indicator
+
+% --- Algorithms & Pseudocode ---
+\usepackage[algoruled,linesnumbered]{algorithm2e}
+\SetKwComment{Comment}{\# }{}
+
+% --- Tables & Figures ---
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows,positioning,calc,fit,shapes}
+
+% --- Hyperlinks ---
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% --- Bibliography ---
+\usepackage[backend=biber,sorting=nyt,style=numeric]{biblatex}
+\addbibresource{ref.bib}
+
+% --- Misc ---
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{cleveref}
+
+% =============================================================================
+% THEOREM ENVIRONMENTS
+% =============================================================================
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}{Example}[chapter]
+\newtheorem{exercise}{Exercise}[chapter]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{note}{Note}
+
+% =============================================================================
+% RL-SPECIFIC NOTATION
+% =============================================================================
+
+% --- Sets & Spaces ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pcal}{\mathcal{P}}
+\newcommand{\Scal}{\mathcal{S}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\Rcal}{\mathcal{R}}
+
+% --- Probability & Expectation ---
+\newcommand{\bbE}{\mathbb{E}}
+\newcommand{\bbP}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+% --- RL specific ---
+\newcommand{\return}{\mathcal{G}}           % return (discounted sum)
+\newcommand{\discount}{\gamma}              % discount factor
+\newcommand{\policy}{\pi}                   % policy
+\newcommand{\qfun}{q}                       % action-value function
+\newcommand{\vfun}{v}                       % state-value function
+\newcommand{\advantage}{a}                  % advantage function
+\newcommand{\td}{\operatorname{TD}}         % temporal-difference
+\newcommand{\mc}{\operatorname{MC}}         % Monte Carlo
+\newcommand{\argmax}{\operatorname*{argmax}}
+\newcommand{\argmin}{\operatorname*{argmin}}
+
+% --- Vectors & Matrices ---
+\newcommand{\vtheta}{\bm{\theta}}
+\newcommand{\vw}{\mathbf{w}}
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\vs}{\mathbf{s}}
+\newcommand{\va}{\mathbf{a}}
+
+% --- Operators ---
+\DeclareMathOperator*{\Esim}{\mathbb{E}}    % expectation with subscript
+\newcommand{\ind}{\mathds{1}}               % indicator function
+
+% =============================================================================
+% TITLE PAGE
+% =============================================================================
+\title{\vspace{-1.5cm}%
+  \textbf{Reinforcement Learning: An Introduction} \\
+  \large Reading Notes Based on Sutton \& Barto (2nd Edition)
+}
+\author{Bolin Qiu}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% =============================================================================
+% PART / CHAPTER STRUCTURE
+% =============================================================================
+
+% ---------------------------------------------------------------
+\part*{Part I: Tabular Solution Methods}
+\addcontentsline{toc}{part}{Part I: Tabular Solution Methods}
+% ---------------------------------------------------------------
+
+\chapter{Introduction}
+\label{ch:intro}
+
+\begin{note}
+  Chapter~1 overview: the RL problem, key elements (policy, reward, value function,
+  model), and the distinction between prediction and control.
+\end{note}
+
+\section{Key Concepts}
+
+\begin{definition}[Agent--Environment Interface]
+  At each discrete time step $t$, the agent observes state $S_t \in \Scal$,
+  selects action $A_t \in \Acal$, and receives a reward $R_{t+1} \in \Rcal$
+  together with the next state $S_{t+1}$.
+\end{definition}
+
+\section{Summary}
+% Your notes here.
+
+% ---------------------------------------------------------------
+\chapter{Multi-armed Bandits}
+\label{ch:bandits}
+
+\begin{note}
+  The simplest RL setting: no state, only actions and rewards.  Focus on the
+  exploration--exploitation dilemma.
+\end{note}
+
+\section{Action-Value Methods}
+
+The estimated value of action $a$ after $t$ selections is the sample average:
+\[
+Q_t(a) = \frac{\sum_{i=1}^{t-1} R_i \cdot \ind_{A_i = a}}{\sum_{i=1}^{t-1} \ind_{A_i = a}}.
+\]
+
+\section{Exploration vs.\ Exploitation}
+% Discussion of $\varepsilon$-greedy, UCB, gradient bandits, etc.
+
+% ---------------------------------------------------------------
+\chapter{Finite Markov Decision Processes}
+\label{ch:mdp}
+
+\section{Core Definitions}
+
+\begin{definition}[MDP]
+  A finite MDP is a tuple $(\Scal, \Acal, \Pcal, \Rcal, \discount)$ where
+  $\Pcal(s'\!\mid\! s,a) = \bbP[S_{t+1}=s'\mid S_t=s, A_t=a]$ and
+  $\Rcal(s,a) = \bbE[R_{t+1}\mid S_t=s, A_t=a]$.
+\end{definition}
+
+\section{Value Functions}
+
+State-value function under policy $\policy$:
+\[
+\vfun_\policy(s) = \bbE_\policy\!\big[\return_t \mid S_t = s\big]
+  = \bbE_\policy\!\Big[\sum_{k=0}^\infty \discount^k R_{t+k+1} \;\Big|\; S_t = s\Big].
+\]
+
+Action-value function:
+\[
+\qfun_\policy(s,a) = \bbE_\policy\!\big[\return_t \mid S_t = s, A_t = a\big].
+\]
+
+Within a planning agent, there are at least two roles for real experience: it can be used to improve the model (to make it more accurately match the real environment) and it can be used to
+
+\section{Bellman Equation}
+\[
+\vfun_\policy(s) = \sum_a \policy(a\!\mid\! s)
+  \sum_{s',r} p(s',r \mid s,a) \big[r + \discount \vfun_\policy(s')\big].
+\]
+
+\section{Optimal Value Functions}
+\[
+\vfun_*(s) = \max_a \bbE\big[R_{t+1} + \discount \vfun_*(S_{t+1}) \mid S_t = s, A_t = a\big].
+\]
+
+% ---------------------------------------------------------------
+\chapter{Dynamic Programming}
+\label{ch:dp}
+
+\section{Policy Evaluation (Prediction)}
+Iterative application of the Bellman expectation backup:
+\[
+\vfun_{k+1}(s) = \sum_a \policy(a\!\mid\! s)
+  \sum_{s',r} p(s',r \mid s,a) \big[r + \discount \vfun_k(s')\big].
+\]
+
+\section{Policy Improvement}
+\[
+\policy'(s) = \argmax_a \qfun_\policy(s,a).
+\]
+
+\section{Policy Iteration \& Value Iteration}
+% Algorithm boxes for policy iteration and value iteration.
+
+% ---------------------------------------------------------------
+\chapter{Monte Carlo Methods}
+\label{ch:mc}
+
+\section{First-Visit MC Prediction}
+\[
+\vfun(s) = \frac{\sum_{i=1}^N \ind(S_{i,1} = s) \cdot \return_i}{\sum_{i=1}^N \ind(S_{i,1}=s)}.
+\]
+
+\section{MC Control}
+% exploring starts, on-policy, off-policy
+
+% ---------------------------------------------------------------
+\chapter{Temporal-Difference Learning}
+\label{ch:td}
+
+\section{TD(0)}
+\[
+\vfun(S_t) \gets \vfun(S_t) + \alpha \big[ R_{t+1} + \discount \vfun(S_{t+1}) - \vfun(S_t) \big].
+\]
+
+\section{Sarsa (On-Policy TD Control)}
+\[
+\qfun(S_t, A_t) \gets \qfun(S_t, A_t) + \alpha \big[ R_{t+1} + \discount \qfun(S_{t+1}, A_{t+1}) - \qfun(S_t, A_t) \big].
+\]
+
+\section{Q-Learning (Off-Policy TD Control)}
+\[
+\qfun(S_t, A_t) \gets \qfun(S_t, A_t) + \alpha \big[ R_{t+1} + \discount \max_a \qfun(S_{t+1}, a) - \qfun(S_t, A_t) \big].
+\]
+
+\begin{algorithm}[H]
+  \caption{Q-Learning (Off-Policy TD Control)}
+  Initialize $Q(s,a)$ arbitrarily for all $s\in\Scal$, $a\in\Acal$\;
+  \For{each episode}{
+    Initialize $S$\;
+    \While{$S$ is not terminal}{
+      Choose $A$ from $S$ using $\varepsilon$-greedy w.r.t.\ $Q$\;
+      Take action $A$, observe $R$, $S'$\;
+      $Q(S,A) \gets Q(S,A) + \alpha\big[R + \gamma \max_a Q(S',a) - Q(S,A)\big]$\;
+      $S \gets S'$\;
+    }
+  }
+\end{algorithm}
+
+% ---------------------------------------------------------------
+\chapter{\texorpdfstring{$n$}{n}-step Bootstrapping}
+\label{ch:nstep}
+
+% ---------------------------------------------------------------
+\chapter{Planning and Learning with Tabular Methods}
+\label{ch:planning}
+
+% =============================================================================
+% PART II
+% =============================================================================
+\part*{Part II: Approximate Solution Methods}
+\addcontentsline{toc}{part}{Part II: Approximate Solution Methods}
+
+\chapter{On-policy Prediction with Approximation}
+\label{ch:approx-pred}
+
+\section{Gradient Descent in Value Function Space}
+\[
+\vw_{t+1} = \vw_t + \alpha \big[U_t - \hat v(S_t, \vw_t)\big] \nabla \hat v(S_t, \vw_t).
+\]
+
+% ---------------------------------------------------------------
+\chapter{On-policy Control with Approximation}
+\label{ch:approx-control}
+
+% ---------------------------------------------------------------
+\chapter{Off-policy Methods with Approximation}
+\label{ch:offpolicy}
+
+% ---------------------------------------------------------------
+\chapter{Eligibility Traces}
+\label{ch:traces}
+
+% ---------------------------------------------------------------
+\chapter{Policy Gradient Methods}
+\label{ch:policy-grad}
+
+\section{REINFORCE}
+\[
+\nabla J(\vtheta) \propto \bbE_\pi\!\Big[ \return_t \nabla \ln \pi(A_t\!\mid\! S_t, \vtheta) \Big].
+\]
+
+\section{Actor--Critic Methods}
+% Advantage actor-critic, A3C, etc.
+
+% =============================================================================
+% PART III
+% =============================================================================
+\part*{Part III: Frontiers}
+\addcontentsline{toc}{part}{Part III: Frontiers}
+
+\chapter{Psychology}
+\label{ch:psych}
+
+\chapter{Neuroscience}
+\label{ch:neuro}
+
+\chapter{Applications and Case Studies}
+\label{ch:apps}
+
+\chapter{Frontiers}
+\label{ch:frontiers}
+
+% =============================================================================
+% APPENDICES
+% =============================================================================
+\appendix
+\chapter{Mathematical Background}
+\label{app:math}
+
+\chapter{Notation Reference}
+\label{app:notation}
+
+% =============================================================================
+% BIBLIOGRAPHY
+% =============================================================================
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliography}
+\printbibliography
+
+\end{document}
