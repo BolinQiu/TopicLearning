@@ -1,0 +1,9 @@
+- RoPE
+- RMSNorm
+- QK Norm
+- GQA
+- MQA
+- Flash-attention 3
+- KV cache reasoning
+- Muon
+- Value Residual Learning
